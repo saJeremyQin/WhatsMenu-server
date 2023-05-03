@@ -1,0 +1,37 @@
+{
+  "name": "whatsmenu-server",
+  "version": "1.0.0",
+  "description": "This is version 1.0 of WhatsMenu-Server,an ordering dish app",
+  "main": "server.js",
+  "scripts": {
+    "start": "nodemon server.js",
+    "test": "jest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saJeremyQin/WhatsMenu-server.git"
+  },
+  "keywords": [
+    "nodejs",
+    "graphql",
+    "apollo"
+  ],
+  "author": "DaQin",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/saJeremyQin/WhatsMenu-server/issues"
+  },
+  "homepage": "https://github.com/saJeremyQin/WhatsMenu-server#readme",
+  "dependencies": {
+    "apollo-server-express": "^3.12.0",
+    "dotenv": "^16.0.3",
+    "express": "^4.18.2",
+    "graphql": "^16.6.0",
+    "graphql-depth-limit": "^1.1.0",
+    "graphql-validation-complexity": "^0.4.2",
+    "helmet": "^6.1.5",
+    "jsonwebtoken": "^9.0.0",
+    "mongoose": "^7.1.0",
+    "nodemon": "^2.0.22"
+  }
+}
