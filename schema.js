@@ -15,7 +15,9 @@ const typeDefs = gql`
     dish(id:ID): Dish
   }
   type Mutation {
-    newDish(name:String!,type:String!,price:Int!,description:String,image:String): Dish
+    newDish(name:String!,type:String!,price:Int!,description:String,image:String): Dish!
+    updateDish(id:ID!,name:String!,type:String!,price:Int!,description:String,image:String):Dish!
+    deleteDish(id:ID!):Boolean!
   }
 `;
 
