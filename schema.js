@@ -11,8 +11,8 @@ const typeDefs = gql`
     image: String
   }
   type Query {
-    dishes: [Dish]
-    dish(id:ID): Dish
+    dishes: [Dish]!
+    getDish(id:ID): Dish!
   }
   type Mutation {
     newDish(name:String!,type:String!,price:Int!,description:String,image:String): Dish!
