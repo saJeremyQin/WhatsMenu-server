@@ -11,6 +11,7 @@ const typeDefs = gql`
     image: String
   }
   type Query {
+    hello: String
     dishes: [Dish]!
     getDish(id:ID): Dish!
   }
