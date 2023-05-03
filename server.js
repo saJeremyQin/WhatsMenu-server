@@ -29,7 +29,8 @@ const server = new ApolloServer({
 // start is called first, then applyMiddleware is called inside the callback function
 server.start().then(() => {
     // Apply the Apollo GraphQL middleware and set the path to /api
-    server.applyMiddleware({app, path:'/api'});
+    // server.applyMiddleware({app, path:'/api'});
+    server.applyMiddleware({app});
     app.listen({ port }, () =>
         console.log(
         `GraphQL Server running at http://localhost:${port}${server.graphqlPath}`
