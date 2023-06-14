@@ -1,0 +1,49 @@
+
+const { GraphQLInt } = require('graphql');
+const mongoose = require('mongoose');
+
+const userSchema = new mongoose.Schema(
+    {
+        email: {
+            type: String,
+            required: true
+        },
+        password: {
+            type: String,
+            required: true
+        },
+        // after register, default status is pending
+        status:{
+            type: String,
+            enum:['pending', 'verified'],
+            default:'pending'
+        },
+        level:{
+            type: Number,
+            required: function () {
+                return this.status === 'verified';
+            }
+        },
+        createdDishTypes:[{
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'DishType'
+        }],
+        createdDishes:[{
+            type: mongoose.Schema.Types.ObjectId,
+            ref:'Dish'
+        }],
+        createdAppUsers:[{
+            type: mongoose.Schema.Types.ObjectId,
+            ref:'AppUser'
+        }]
+    },
+    {
+        // Assigns createdAt and updatedAt fields with a Date type
+        timestamps: true
+    }
+);
+
+// Define the 'User' model with the schema
+const User = mongoose.model('User',userSchema);
+
+module.exports = User;

@@ -2,6 +2,11 @@ const { gql } = require('apollo-server-express');
 
 // Construct a schema, using GraphQL's schema language
 const typeDefs = gql`
+  type DishType {
+    id: ID,
+    title: String,
+    alias: String
+  }
   type Dish {
     id: ID,
     name: String,
@@ -10,15 +15,37 @@ const typeDefs = gql`
     price: Int,
     image: String
   }
+  type User {
+    id:ID!,
+    email: String!,
+    password: String!,
+    status: String!,
+    level: Int,
+    createdDishTypes:[DishType],
+    createdDishes:[Dish],
+    createdAppUsers:[AppUser]
+  }
+  type AppUser {
+    username: String!,
+    password: String!,
+  }
   type Query {
     hello: String
     dishes: [Dish]!
     getDish(id:ID): Dish!
+    users: [User]!
+    getUser(id: ID!): User!
   }
   type Mutation {
     newDish(name:String!,type:String!,price:Int!,description:String,image:String): Dish!
     updateDish(id:ID!,name:String!,type:String!,price:Int!,description:String,image:String):Dish!
     deleteDish(id:ID!):Boolean!
+
+    signUp(email:String!, password:String!):String!
+    signIn(email:String!, password:String!):String!
+    
+    updateUser(id:ID!, email:String!, password:String,status:String,level:Int):User!
+    deleteUser(id: ID!): Boolean!
   }
 `;
 

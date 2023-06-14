@@ -1,9 +1,13 @@
 const Dish = require('./dish');
-// const User = require('./user');
+const DishType = require('./dishType');
+const User = require('./user');
+const AppUser = require('./appUser');
 
 const models = {
     Dish,
-    // User
+    DishType,
+    User,
+    AppUser
 };
 
 module.exports = models;

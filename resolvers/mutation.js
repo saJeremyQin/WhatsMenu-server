@@ -1,4 +1,12 @@
-const { model } = require("mongoose");
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+
+const {
+    AuthenticationError,
+    ForbiddenError
+} = require('apollo-server-express');
+
+const { model, models } = require("mongoose");
 
 
 module.exports = {
@@ -37,5 +45,25 @@ module.exports = {
                 new:true
             }
         );
+    },
+
+    signUp: async (parent, {email,password}, {models}) => {
+        try {
+            // normalize email address
+            email = email.trim().toLowerCase();
+
+            // hash the password using bcrypt
+            const hashedPwd = await bcrypt.hash(password,10);
+
+            const user = await models.User.create({
+                email: email,
+                password:hashedPwd ,
+            });
+
+            // create and return the json web token
+            return jwt.sign({id: user._id},process.env.JWT_SECRET);
+        } catch (error) {
+            
+        }
     }
 }
