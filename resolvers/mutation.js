@@ -48,11 +48,12 @@ module.exports = {
     },
     signUp: async (parent, {email,password}, {models}) => {
         try {
+            console.log('signUp COME!');
             // normalize email address
             email = email.trim().toLowerCase();
 
             // look for a user
-            const user = await models.User.findOne({email});
+            let user = await models.User.findOne({email});
             // console.log(user);
       
             // if user is found, throw an error
