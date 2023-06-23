@@ -46,16 +46,26 @@ module.exports = {
             }
         );
     },
-
     signUp: async (parent, {email,password}, {models}) => {
         try {
             // normalize email address
             email = email.trim().toLowerCase();
 
+            // look for a user
+            const user = await models.User.findOne({email});
+            // console.log(user);
+      
+            // if user is found, throw an error
+            if(user) {
+                // console.log(user._id);
+                // console.log('before throw error');
+                throw new Error('Email has existed.');
+            }
+
             // hash the password using bcrypt
             const hashedPwd = await bcrypt.hash(password,10);
 
-            const user = await models.User.create({
+            user = await models.User.create({
                 email: email,
                 password:hashedPwd ,
             });
@@ -63,7 +73,25 @@ module.exports = {
             // create and return the json web token
             return jwt.sign({id: user._id},process.env.JWT_SECRET);
         } catch (error) {
-            
+            throw new Error(`Error creating account:${error.message}`);
         }
+    },
+    signIn: async (parent, {email,password}, {models}) => {
+        // normalize email address
+        email = email.trim().toLowerCase();
+        // look for a user
+        let user = await models.User.findOne({email});
+        console.log(user._id);
+        // if no user is found, throw an authentication error
+        if(!user) {
+            throw new AuthenticationError('Error Signing in.');
+        }
+        // if the password doesn't match, throw an authentication error
+        const valid = await bcrypt.compare(password, user.password);
+        if(!valid) {
+            throw new AuthenticationError('Error Signing in.');
+        }
+        // create and return the json web token -- header, payload, signature
+        return jwt.sign({id:user._id}, process.env.JWT_SECRET);
     }
 }
