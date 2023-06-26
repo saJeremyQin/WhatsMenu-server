@@ -15,14 +15,15 @@ const userSchema = new mongoose.Schema(
         // after register, default status is pending
         status:{
             type: String,
-            enum:['pending', 'verified'],
-            default:'pending'
+            enum:['Pending','Verified'],
+            default:'Pending'
         },
         level:{
             type: Number,
-            required: function () {
-                return this.status === 'verified';
-            }
+            default:0
+            // required: function () {
+            //     return this.status === 'verified';
+            // }
         },
         createdDishTypes:[{
             type: mongoose.Schema.Types.ObjectId,

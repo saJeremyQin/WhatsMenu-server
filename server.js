@@ -1,5 +1,6 @@
 const express = require('express');
 const { ApolloServer } = require('apollo-server-express');
+const User = require('./models/user');
 require('dotenv').config();
 
 //Local module imports
@@ -22,7 +23,9 @@ const server = new ApolloServer({
     resolvers,
     context: () => {
         // Add the db models to the context 
-        return {models};
+        return {
+            models
+        };
     }
 });
 
