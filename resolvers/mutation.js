@@ -1,5 +1,6 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const gravatar = require('../util/gravatar');
 
 const {
     AuthenticationError,
@@ -47,32 +48,32 @@ module.exports = {
         );
     },
     signUp: async (parent, {email,password}, {models}) => {
+        // normalize email address
+        email = email.trim().toLowerCase();
         try {
-            console.log('signUp COME!');
-            // normalize email address
-            email = email.trim().toLowerCase();
-
             // look for a user
             let user = await models.User.findOne({email});
-            // console.log(user);
       
             // if user is found, throw an error
             if(user) {
-                // console.log(user._id);
-                // console.log('before throw error');
                 throw new Error('Email has existed.');
             }
 
             // hash the password using bcrypt
             const hashedPwd = await bcrypt.hash(password,10);
 
+            // create the gravatar url
+            const avatar = gravatar(email);
+
             user = await models.User.create({
-                email: email,
-                password:hashedPwd ,
+                email,
+                avatar,
+                password:hashedPwd,
             });
 
             // create and return the json web token
-            return jwt.sign({id: user._id},process.env.JWT_SECRET);
+            const token = jwt.sign({email:user.email},process.env.JWT_SECRET);
+            return token;
         } catch (error) {
             throw new Error(`Error creating account:${error.message}`);
         }
@@ -93,6 +94,8 @@ module.exports = {
             throw new AuthenticationError('Error Signing in.');
         }
         // create and return the json web token -- header, payload, signature
-        return jwt.sign({id:user._id}, process.env.JWT_SECRET);
+        const token = jwt.sign({email: user.email}, process.env.JWT_SECRET);
+        console.log('token is', token);
+        return token;
     }
 }

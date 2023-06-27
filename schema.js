@@ -19,6 +19,7 @@ const typeDefs = gql`
     id:ID!,
     email: String!,
     password: String!,
+    avatar: String,
     status: String!,
     level: Int,
     createdDishTypes:[DishType],

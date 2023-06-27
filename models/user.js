@@ -6,11 +6,17 @@ const userSchema = new mongoose.Schema(
     {
         email: {
             type: String,
-            required: true
+            required: true,
+            index:{
+                unique:true             // email is unique in database
+            }
         },
         password: {
             type: String,
             required: true
+        },
+        avatar: {
+            type: String,
         },
         // after register, default status is pending
         status:{
