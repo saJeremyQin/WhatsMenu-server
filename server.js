@@ -1,5 +1,6 @@
 const express = require('express');
 const { ApolloServer } = require('apollo-server-express');
+const jwt = require('jsonwebtoken');
 const User = require('./models/user');
 require('dotenv').config();
 
@@ -17,16 +18,40 @@ const DB_HOST = process.env.DB_HOST;
 const app = express();
 db.connect(DB_HOST);
 
+// get the user info from a JWT
+const getUser = token => {
+    //from Header, 'Authorization'
+    if(token) {
+        try {
+            //return the user info from the token
+            return jwt.verify(token, process.env.JWT_SECRET);
+        } catch (error) {
+            throw new Error('Session invalid');      
+        }
+    }
+
+};
+
 // Apollo Server setup
 const server = new ApolloServer({ 
     typeDefs, 
     resolvers,
-    context: () => {
-        // Add the db models to the context 
+    context: ({req}) => {
+        // from the headers
+        const token = req.headers.authorization;
+        // console.log('token is',token);
+        // retrieve a user with the token
+        const user = getUser(token);
+        // console.log('user is,',user);
+        //for exmaple, "user is, { email: 'abc@123.com', iat: 1687910963 }"
+        
+        // Add the db models, user to the context 
         return {
-            models
+            models,
+            user
         };
-    }
+    },
+    // introspection: true,
 });
 
 // start is called first, then applyMiddleware is called inside the callback function
