@@ -4,13 +4,12 @@ const mongoose = require('mongoose');
 // Define the dish's database schema
 const dishTypeSchema = new mongoose.Schema(
     {
-        title: {
+        name: {
             type: String,
             required: true
         },
         alias: {
             type: String,
-
         }
     },
     {

@@ -17,7 +17,8 @@ const dishSchema = new mongoose.Schema(
         },
         // dish type, required
         type: {
-            type: String,
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'DishType', // Reference the DishType model
             required: true
         },
         // dish price, required

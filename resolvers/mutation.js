@@ -9,15 +9,40 @@ const {
 
 const { model, models } = require("mongoose");
 
+// Maximum dishTypes number limit for different user levels
+const MAX_LEVEL0_DISHTYPES = 2;
+const MAX_LEVEL1_DISHTYPES = 10;
+const MAX_LEVEL2_DISHTYPES = 30;
+
 // Maximum dishes number limit for different user levels
-const MAX_LEVELO_DISHES = 2;
+const MAX_LEVELO_DISHES = 10;
 const MAX_LEVEL1_DISHES = 200;
 const MAX_LEVEL2_DISHES = 1000;
 
+// create new dishType
+const createDishType = async (models, user, dishTypeData) => {
+    const levelMaxDishTypes = user.level === 0 ? MAX_LEVEL0_DISHTYPES :
+        user.level === 1 ? MAX_LEVEL1_DISHTYPES :
+        MAX_LEVEL2_DISHTYPES;
+
+    if (user.createdDishTypes.length >= levelMaxDishTypes) {
+        throw new Error('Exceed maximum allowed dishType numbers');
+    }
+
+    const newDishType = await models.DishType.create(dishTypeData);
+    console.log('newDishType is', newDishType);
+    if(!newDishType) {
+        throw new Error('Create new dishType failed.');
+    }
+    user.createdDishTypes.push(newDishType._id);
+    await user.save();
+    return newDishType;
+}
+
 const createDish = async (models, user, dishData) => {
     const levelMaxDishes = user.level === 0 ? MAX_LEVELO_DISHES :
-                          user.level === 1 ? MAX_LEVEL1_DISHES :
-                          MAX_LEVEL2_DISHES;
+        user.level === 1 ? MAX_LEVEL1_DISHES :
+        MAX_LEVEL2_DISHES;
                           
     if (user.createdDishes.length >= levelMaxDishes) {
       throw new Error('Exceed maximum allowed dish numbers');
@@ -37,14 +62,37 @@ const createDish = async (models, user, dishData) => {
 
 
 module.exports = {
+    newDishType: async (parent, args, {models, user}) => {
+        if(!user) {
+            throw new AuthenticationError('You must be signed in to create a dishType.');
+        }
+        // get the fullUser
+        const fUser = await models.User.findById(user.id);
+
+        // check user status
+        if(fUser.status === 'Pending') {
+            throw new Error('You must verify your email to create a dishType');
+        }
+
+        const dishTypeData = {
+            name: args.name,
+            alias: args.alias || ''
+        };
+        return createDishType(models, fUser, dishTypeData);
+    },
+    deleteDishType: async (parent, {id}, {models, user}) => {
+        // to be completed.
+    },
+    updateDishType: async (parent, {id}, {models, user}) => {
+        // to be completed.
+    },
     newDish: async (parent, args, {models, user}) => {
         if(!user)
             throw new AuthenticationError('You must be signed in to create a dish.');
 
         // get the fullUser
-        const fUser = await models.User.findOne({_id:user.id});
-        console.log('user is of', fUser);
-
+        // const fUser = await models.User.findOne({_id:user.id});
+        const fUser = await models.User.findById(user.id);
 
         // check user status
         if(fUser.status === 'Pending')
@@ -53,22 +101,60 @@ module.exports = {
         const dishData = {
             name: args.name,
             description: args.description || '',
-            type: args.type,
+            type: args.type,            // Provide the DishType ID here
             price: args.price,
             image: args.image || ''
         };
         
-        return createDish(models, fUser, dishData);
+        const newDish = createDish(models, fUser, dishData);
+        return newDish;
+        // return with dishType of _id
+        // const dishType = await models.DishType.findById(newDish.type);
+        // console.log('dishType is', dishType);
+        // return {
+        //     ...newDish._doc,
+        //     type: dishType.name
+        // };
     },
-    deleteDish: async (parent, {id}, {models}) => {
+    deleteDish: async (parent, {id}, {models, user}) => {
+        if(!user) {
+            throw new AuthenticationError('You must be signed in to delete a dish.');
+        }
+          
+        const dish = await models.Dish.findById(id);
+        if(!dish) {
+            throw new Error("The dish doesn't exist");
+        }
+           
+        const fUser = await models.User.findById(user.id);
+        if(!fUser.createdDishes.includes(id)){
+            throw new ForbiddenError("You don't have permissions to delete the dish");
+        }
+      
         try {
-            await models.Dish.findOneAndRemove({_id:id});   
+            // if everything checkout, remove the dish
+            await dish.remove();  
             return true;     
         } catch (error) {
             return false;     
         }
     },
-    updateDish: async (parent, {id,name,type,price,description,image},{models}) => {
+    updateDish: async (parent, {id,name,type,price,description,image},{models,user}) => {
+        // if not a user, throw an Authentication Error
+        if (!user) {
+            throw new AuthenticationError('You must be signed in to update a note');
+        }
+        // find the dish
+        const dish = await models.Dish.findById(id);
+        if(!dish) {
+            throw new Error("The dish doesn't exist");
+        }
+
+        const fUser = models.User.findById(id);
+        if(!fUser.createdDishes.includes(id)){
+            throw new ForbiddenError("You don't have permissions to update the dish");
+        }
+        // Update the dish in the db and return the updated dish
         return await models.Dish.findOneAndUpdate(
             {
                 _id:id,

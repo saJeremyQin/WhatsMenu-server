@@ -19,7 +19,7 @@ const app = express();
 db.connect(DB_HOST);
 
 // get the user info from a JWT
-const getUser = token => {
+const getUser = (token) => {
     //from Header, 'Authorization'
     if(token) {
         try {
@@ -29,7 +29,7 @@ const getUser = token => {
             throw new Error('Session invalid');      
         }
     }
-
+    return null;
 };
 
 // Apollo Server setup
@@ -39,19 +39,17 @@ const server = new ApolloServer({
     context: ({req}) => {
         // from the headers
         const token = req.headers.authorization;
-        // console.log('token is',token);
+  
         // retrieve a user with the token
         const user = getUser(token);
-        // console.log('user is,',user);
-        //for exmaple, "user is, { email: 'abc@123.com', iat: 1687910963 }"
-        
+ 
         // Add the db models, user to the context 
         return {
             models,
             user
         };
     },
-    // introspection: true,
+    introspection: true,
 });
 
 // start is called first, then applyMiddleware is called inside the callback function

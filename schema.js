@@ -4,7 +4,7 @@ const { gql } = require('apollo-server-express');
 const typeDefs = gql`
   type DishType {
     id: ID,
-    title: String,
+    name: String,       
     alias: String
   }
   type Dish {
@@ -39,6 +39,10 @@ const typeDefs = gql`
     getUserStatus(email: String!):String!
   }
   type Mutation {
+    newDishType(name:String!, alias: String):DishType!
+    updateDishType(id:ID!, name:String, alias:String): DishType!
+    deleteDishType(id:ID!):Boolean!
+
     newDish(name:String!,type:String!,price:Int!,description:String,image:String): Dish!
     updateDish(id:ID!,name:String!,type:String!,price:Int!,description:String,image:String):Dish!
     deleteDish(id:ID!):Boolean!
