@@ -82,9 +82,41 @@ module.exports = {
     },
     deleteDishType: async (parent, {id}, {models, user}) => {
         // to be completed.
+        // 1. only when the dishes under this dishType have been deleted all, can we delete this type.
+        // 2. if there are still dishes left under this dishType, notify user.
     },
     updateDishType: async (parent, {id}, {models, user}) => {
         // to be completed.
+        // 1. update the name of the dishType
+        if(!user) {
+            throw new AuthenticationError('You must be signed in to update a dishType.');
+        }
+        // get the fullUser
+        const fUser = await models.User.findById(user.id);
+
+        // check user status
+        if(fUser.status === 'Pending') {
+            throw new Error('You must verify your email to update a dishType');
+        }
+        // check whether this dishType is created by current user
+        if(!fUser.createdDishTypes.includes(id)) {
+            throw new ForbiddenError("You don't have permissions to update the dishType");
+        }
+        // Update the dish in the db and return the updated dish
+        return await models.DishType.findOneAndUpdate(
+            {
+                _id:id,
+            },
+            {
+                $set:{
+                    name,
+                    alias
+                }
+            },
+            {
+                new:true
+            }
+        );
     },
     newDish: async (parent, args, {models, user}) => {
         if(!user)
