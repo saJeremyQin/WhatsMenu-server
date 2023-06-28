@@ -35,8 +35,8 @@ const typeDefs = gql`
     dishes: [Dish]!
     getDish(id:ID): Dish!
     users: [User]!
-    getUser(id: ID!): User!
-    getUserStatus(email: String!):String!
+    user(email:String!):User!
+    me:User!
   }
   type Mutation {
     newDishType(name:String!, alias: String):DishType!
