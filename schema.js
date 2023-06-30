@@ -15,6 +15,11 @@ const typeDefs = gql`
     price: Int,
     image: String
   }
+  type DishFeed {
+    dishes:[Dish]!,
+    cursor: String!
+    hasNextPage: Boolean!
+  }
   type User {
     id:ID!,
     email: String!,
@@ -34,6 +39,7 @@ const typeDefs = gql`
     hello: String
     dishes: [Dish]!
     getDish(id:ID): Dish!
+    dishFeed(cursor:String): DishFeed         
     users: [User]!
     user(email:String!):User!
     me:User!

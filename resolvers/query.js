@@ -17,7 +17,8 @@ const {
     ForbiddenError
 } = require('apollo-server-express');
 
-const { model, models } = require("mongoose");
+const { models } = require("mongoose");
+
 
 module.exports = {
     hello: () => 'Hello world!',
@@ -28,6 +29,43 @@ module.exports = {
     getDish: async (parent, args, {models}) => {
         return await models.Dish.findById(args.id);
     }, 
+    // current logic exclude the cursor._id record, $lt, if $lte
+    dishFeed: async (parent, {cursor}, {models}) => {
+        const limit = 5;
+        // set default value of hasNextPage false
+        let hasNextPage = false;
+        // default query will be empty
+        let cursorQuery = {};
+
+        // if there is a cursor,our query will look for dishes with an ObjectId less than that of the cursor
+        if(cursor) {
+            cursorQuery={_id:{$lt: cursor}};
+        }
+        // find the limit + 1 of notes in our db, sorted newest to oldest
+        let dishes = await models.Dish.find(cursorQuery).sort({_id:-1}).limit(limit+1);
+
+        // if the number of dishes we find exceeds our limit,set hasNextPage to true and trim the dishes to the limit
+        if(dishes.length > limit) {
+            hasNextPage = true;
+            dishes = dishes.slice(0,-1);                // slice, instead of splice = dishes.splice(0,-1);
+        }
+        const newCursor = dishes[dishes.length - 1]._id;
+        return {
+            dishes,
+            cursor: newCursor,
+            hasNextPage
+        }
+        // query($cursor: String) {
+        //     dishFeed (cursor: $cursor) {
+        //       dishes {
+        //         id,
+        //         name
+        //       },
+        //       cursor,
+        //       hasNextPage
+        //     }
+        // }
+    },
     users: async (parent, args, {models}) => {
         //find all users, Role-based access control (RBAC), admin?
         return await models.User.find({});
