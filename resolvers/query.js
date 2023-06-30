@@ -44,12 +44,14 @@ module.exports = {
         // find the limit + 1 of notes in our db, sorted newest to oldest
         let dishes = await models.Dish.find(cursorQuery).sort({_id:-1}).limit(limit+1);
 
+        // should return the next record
+        const newCursor = dishes[dishes.length - 1]._id;
+
         // if the number of dishes we find exceeds our limit,set hasNextPage to true and trim the dishes to the limit
         if(dishes.length > limit) {
             hasNextPage = true;
             dishes = dishes.slice(0,-1);                // slice, instead of splice = dishes.splice(0,-1);
         }
-        const newCursor = dishes[dishes.length - 1]._id;
         return {
             dishes,
             cursor: newCursor,

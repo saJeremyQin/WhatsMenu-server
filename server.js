@@ -39,12 +39,12 @@ const app = express();
   
 // allow resources to be requested from another domain. 
 // app.use(cors());
-app.use(cors({
-    // Add the necessary configuration options for CORS
-    // For example:
-    origin: 'http://localhost:5005', // Set the appropriate origin URL
-    credentials: true, // Allow credentials (cookies, authorization headers, etc.)
-}));
+// app.use(cors({
+//     // Add the necessary configuration options for CORS
+//     // For example:
+//     origin: 'http://localhost:5005/api', // Set the appropriate origin URL
+//     credentials: true, // Allow credentials (cookies, authorization headers, etc.)
+// }));
   
 
 
