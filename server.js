@@ -1,7 +1,7 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
 // first require the package at the top of the file
-const helmet = require('helmet')
+const helmet = require('helmet');
 const cors = require('cors');
 const depthLimit = require('graphql-depth-limit');
 
@@ -26,9 +26,26 @@ const DB_HOST = process.env.DB_HOST;
 
 const app = express();
 // add the middleware at the top of the stack, enable web security
-app.use(helmet());
+// app.use(helmet());
+// app.use(
+//     helmet.contentSecurityPolicy({
+//       directives: {
+//         ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+//         // Add the necessary directives for the GraphQL Playground scripts
+//         'script-src': ["'self'", "'unsafe-inline'", "'unsafe-eval'", 'localhost', 'unpkg.com'],
+//       },
+//     })
+// );
+  
 // allow resources to be requested from another domain. 
-app.use(cors());
+// app.use(cors());
+app.use(cors({
+    // Add the necessary configuration options for CORS
+    // For example:
+    origin: 'http://localhost:5005', // Set the appropriate origin URL
+    credentials: true, // Allow credentials (cookies, authorization headers, etc.)
+}));
+  
 
 
 db.connect(DB_HOST);

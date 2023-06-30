@@ -39,7 +39,7 @@ module.exports = {
 
         // if there is a cursor,our query will look for dishes with an ObjectId less than that of the cursor
         if(cursor) {
-            cursorQuery={_id:{$lt: cursor}};
+            cursorQuery={_id:{$lte: cursor}};
         }
         // find the limit + 1 of notes in our db, sorted newest to oldest
         let dishes = await models.Dish.find(cursorQuery).sort({_id:-1}).limit(limit+1);
