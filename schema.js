@@ -37,6 +37,7 @@ const typeDefs = gql`
   }
   type Query {
     hello: String
+    dishTypes:[DishType]!
     dishes: [Dish]!
     getDish(id:ID): Dish!
     dishFeed(cursor:String): DishFeed         

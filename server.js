@@ -1,21 +1,18 @@
 const express = require('express');
+const { ApolloServer } = require('apollo-server-express');
 const jwt = require('jsonwebtoken');
 // first require the package at the top of the file
 const helmet = require('helmet');
 const cors = require('cors');
 const depthLimit = require('graphql-depth-limit');
-
-// import apollo server
-const { ApolloServer } = require('apollo-server-express');
 const { createComplexityLimitRule } = require('graphql-validation-complexity');
 
 
 require('dotenv').config();
 //Local module imports
 const db = require("./db");
-
 const models = require('./models');
-const User = require('./models/user');
+// const User = require('./models/user');
 const typeDefs = require('./schema');
 const resolvers = require('./resolvers/index');
 
@@ -26,7 +23,6 @@ const DB_HOST = process.env.DB_HOST;
 
 const app = express();
 // add the middleware at the top of the stack, enable web security
-// app.use(helmet());
 // app.use(
 //     helmet.contentSecurityPolicy({
 //       directives: {
@@ -38,7 +34,6 @@ const app = express();
 // );
   
 // allow resources to be requested from another domain. 
-// app.use(cors());
 // app.use(cors({
 //     // Add the necessary configuration options for CORS
 //     // For example:
@@ -49,6 +44,7 @@ const app = express();
 
 
 db.connect(DB_HOST);
+
 
 // get the user info from a JWT
 const getUser = (token) => {
@@ -98,6 +94,7 @@ server.start().then(() => {
 }).catch( error => {
     console.error();
 });
+
 
 // For check whether the service has been deployed correctly, run
 // curl \

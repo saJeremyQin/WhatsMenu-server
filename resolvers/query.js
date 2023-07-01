@@ -22,6 +22,9 @@ const { models } = require("mongoose");
 
 module.exports = {
     hello: () => 'Hello world!',
+    dishTypes: async (parent, args, {models}) => {
+        return await models.DishType.find();
+    },
     dishes: async (parent, args, {models}) => {
         return await models.Dish.find();
     },
