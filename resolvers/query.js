@@ -17,7 +17,7 @@ const {
     ForbiddenError
 } = require('apollo-server-express');
 
-const { models } = require("mongoose");
+const { models, model } = require("mongoose");
 
 
 module.exports = {
@@ -26,7 +26,21 @@ module.exports = {
         return await models.DishType.find();
     },
     dishes: async (parent, args, {models}) => {
-        return await models.Dish.find();
+        try {
+            // replace the type field, which is an ObjectId, with the referenced DishType document.
+            const dishes = await models.Dish.find().populate('type');
+            // console.log('dishes are ', dishes);
+            return dishes.map((dish) =>({
+                id: dish.id,
+                name: dish.name,
+                type: dish.typeName,
+                description: dish.description,
+                image: dish.image,
+                price: dish.price
+            })); 
+        } catch (error) {
+            throw new Error(`Failed to fetch dishes: ${error.message}`);
+        } 
     },
     // getDish by ID
     getDish: async (parent, args, {models}) => {

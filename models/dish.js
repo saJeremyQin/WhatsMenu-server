@@ -37,6 +37,12 @@ const dishSchema = new mongoose.Schema(
     }
 );
 
+// Add a virtual property to the schema to populate the dishType name
+dishSchema.virtual('typeName').get(function() {
+    return this.type.name;
+})
+  
+
 // Define the 'Note' model with the schema
 const Dish = mongoose.model('Dish',dishSchema);
 
