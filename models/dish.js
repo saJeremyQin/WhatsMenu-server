@@ -37,9 +37,9 @@ const dishSchema = new mongoose.Schema(
     }
 );
 
-// Add a virtual property to the schema to populate the dishType name
+// Add a virtual property to the schema to populate the dishType title
 dishSchema.virtual('typeName').get(function() {
-    return this.type.name;
+    return this.type.title;
 })
   
 
