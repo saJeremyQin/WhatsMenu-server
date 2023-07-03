@@ -75,7 +75,7 @@ module.exports = {
         }
 
         const dishTypeData = {
-            name: args.name,
+            title: args.title,
             alias: args.alias || ''
         };
         return createDishType(models, fUser, dishTypeData);
@@ -109,7 +109,7 @@ module.exports = {
             },
             {
                 $set:{
-                    name,
+                    title,
                     alias
                 }
             },
