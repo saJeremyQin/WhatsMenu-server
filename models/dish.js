@@ -17,7 +17,8 @@ const dishSchema = new mongoose.Schema(
         },
         // dish type, required
         type: {
-            type: String,
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'DishType', // Reference the DishType model
             required: true
         },
         // dish price, required
@@ -35,6 +36,12 @@ const dishSchema = new mongoose.Schema(
         timestamps: true
     }
 );
+
+// Add a virtual property to the schema to populate the dishType title
+dishSchema.virtual('typeName').get(function() {
+    return this.type.title;
+})
+  
 
 // Define the 'Note' model with the schema
 const Dish = mongoose.model('Dish',dishSchema);
