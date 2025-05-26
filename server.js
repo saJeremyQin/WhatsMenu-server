@@ -16,6 +16,7 @@ const DB_HOST = process.env.DB_HOST;
 const app = express();
 db.connect(DB_HOST);
 
+
 // Apollo Server setup
 const server = new ApolloServer({ 
     typeDefs, 
