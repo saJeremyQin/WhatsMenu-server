@@ -3,12 +3,17 @@ const { gql } = require('apollo-server-express');
 // Construct a schema, using GraphQL's schema language
 const typeDefs = gql`
   type Dish {
-    id: ID,
-    name: String,
-    description:  String,
-    type: String,
-    price: Int,
+    id: ID!
+    name: String
+    description:  String
+    price: Int
     image: String
+    type: DishType
+  }
+  type DishType {
+    id: ID!
+    title: String!
+    alias: String
   }
   type Query {
     hello: String
