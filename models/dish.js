@@ -18,7 +18,7 @@ const dishSchema = new mongoose.Schema(
         // dish type, required
         dishTypeId: {
             type: mongoose.Schema.Types.ObjectId,
-            ref:'DishType',
+            ref: 'DishType',
             required: true
         },
         // dish price, required

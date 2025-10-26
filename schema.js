@@ -11,7 +11,8 @@ const typeDefs = gql`
     dishType: DishType
   }
   type DishType {
-    title: String!
+    id: ID!
+    name: String!
     alias: String
   }
   type Query {

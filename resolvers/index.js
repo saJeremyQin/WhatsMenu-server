@@ -10,7 +10,7 @@ module.exports = {
     Dish: {       //<--- 这里是类型解析器
         dishType: (parent) => {
           return {
-            title: parent.dishTypeId?.title,
+            name: parent.dishTypeId?.name,
             alias: parent.dishTypeId?.alias
           }
         }
