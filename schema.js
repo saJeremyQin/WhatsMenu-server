@@ -8,11 +8,11 @@ const typeDefs = gql`
     description:  String
     price: Int
     image: String
-    type: DishType
+    dishType: DishType
   }
   type DishType {
     id: ID!
-    title: String!
+    name: String!
     alias: String
   }
   type Query {
